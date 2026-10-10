@@ -120,7 +120,7 @@ const RedisWrapperClass: RedisWrapperConstructor = isBun
  * Automatically selects the appropriate implementation based on runtime.
  */
 export const createRedisWrapper = (options?: RedisWrapperOptions): RedisWrapperInterface =>
- new RedisWrapperClass(options);
+ new RedisWrapperClass({ host: resolveRedisHost(), ...options });
 
 /**
  * Resolve the Redis host for this deployment: 127.0.0.1 under `--local`, the
