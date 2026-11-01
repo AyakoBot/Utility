@@ -1,5 +1,6 @@
 //#region Classes
 export * from './Cache.js';
+export { default as GuildCache } from './CacheClasses/guild.js';
 export { default as logger } from './Logger.js';
 export {
  RedisWrapper,
