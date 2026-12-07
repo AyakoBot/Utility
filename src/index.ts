@@ -31,6 +31,33 @@ export { default as logLocation } from './Functions/logLocation.js';
 export { default as sleep } from './Functions/sleep.js';
 export { default as txtFileWriter } from './Functions/txtFileWriter.js';
 export { SatelliteChannel } from './satellites.js';
+export {
+ settingsBridgeChannel,
+ settingsBridgeReplyChannel,
+ type BridgeBindingGroup,
+ type BridgeCheck,
+ type BridgeDesign,
+ type BridgeDesignJson,
+ type BridgeDesignUse,
+ type BridgeField,
+ type BridgeGroup,
+ type BridgePlaceholderGroup,
+ type BridgePluginSummary,
+ type BridgeRow,
+ type BridgeSchema,
+ type BridgeSendTarget,
+ type BridgeSent,
+ type SettingsBridgeReply,
+ type SettingsBridgeRequest,
+} from './settingsBridge.js';
+export * from './rp/blocks.js';
+export * from './rp/interactions.js';
+export * from './reminders/reminders.js';
+export * from './auth/apiKeys.js';
+export * from './auth/oauth.js';
+export * from './dashboard/readers.js';
+export * from './schedule.js';
+export * from './shortUrls/shortUrls.js';
 export { default as ScopedLogger } from './ScopedLogger.js';
 export { deserialize, serialize } from './Serialization.js';
 //#endregion

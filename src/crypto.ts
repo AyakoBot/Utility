@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 
 const algo = 'aes-256-gcm';
 const cipherSuffix = 'enc:v1:';
+const authTagLength = 16;
 
 const getKey = (): Buffer => {
  const raw = process.env.TOKEN_KEY;
@@ -29,11 +30,14 @@ export const decrypt = (value: string): string => {
  if (!isEncrypted(value)) return value;
 
  const [, , ivB64, tagB64, dataB64] = value.split(':');
- const decipher = crypto.createDecipheriv(algo, getKey(), Buffer.from(ivB64, 'base64'));
- decipher.setAuthTag(Buffer.from(tagB64, 'base64'));
+ const tag = Buffer.from(tagB64, 'base64');
+ if (tag.length !== authTagLength) throw new Error('Invalid auth tag length');
 
- return Buffer.concat([
-  decipher.update(Buffer.from(dataB64, 'base64')),
-  decipher.final(),
- ]).toString('utf8');
+ const decipher = crypto.createDecipheriv(algo, getKey(), Buffer.from(ivB64, 'base64'), {
+  authTagLength,
+ });
+ decipher.setAuthTag(tag);
+
+ const data = Buffer.from(dataB64, 'base64');
+ return Buffer.concat([decipher.update(data), decipher.final()]).toString('utf8');
 };

@@ -1,9 +1,17 @@
 /* eslint-disable @typescript-eslint/naming-convention */
-import type { APIMessage, APIMessageSnapshotFields } from 'discord-api-types/v10';
+import type {
+ APIMessage,
+ APIMessageSnapshot,
+ APIMessageSnapshotFields,
+} from 'discord-api-types/v10';
 
 import type { RedisWrapperInterface } from '../RedisWrapper.js';
 
 import Cache, { type QueueFn } from './Base/Cache.js';
+
+type RMessageSnapshot = Omit<APIMessageSnapshot, 'message'> & {
+ message: Omit<APIMessageSnapshotFields, 'stickers'>;
+};
 
 export type RMessage = Omit<
  APIMessage,
@@ -21,7 +29,7 @@ export type RMessage = Omit<
  application_id: string | null;
  mention_users: string[];
  thread_id: string | null;
- message_snapshots: Omit<APIMessageSnapshotFields, 'stickers'>[] | null;
+ message_snapshots: RMessageSnapshot[] | null;
  is_message: boolean;
 };
 
@@ -95,7 +103,7 @@ export default class MessageCache extends Cache<APIMessage> {
   rData.message_snapshots =
    data.message_snapshots?.map((s) => {
     const rS = structuredClone(s) as unknown as NonNullable<RMessage['message_snapshots']>[number];
-    delete (rS as APIMessage).stickers;
+    delete (rS.message as APIMessageSnapshotFields).stickers;
 
     return rS;
    }) || null;
