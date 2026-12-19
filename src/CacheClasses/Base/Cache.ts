@@ -414,9 +414,44 @@ export default abstract class Cache<
   return typeof written === 'number' ? written : Number(written) || 0;
  }
 
+ private archiveScript = `
+ local currentKey = KEYS[1]
+ local historyKey = KEYS[2]
+ local baseKey = ARGV[1]
+ local now = ARGV[2]
+
+ local current = redis.call('GET', currentKey)
+ local ttl = redis.call('TTL', currentKey)
+ if not current or ttl <= 0 then
+   return redis.call('DEL', currentKey)
+ end
+
+ local timestamp = redis.call('HGET', historyKey, '${currentField}') or now
+ local previousKey = baseKey .. ':' .. timestamp
+ redis.call('SET', previousKey, current, 'EX', ttl)
+ redis.call('HSET', historyKey, previousKey, timestamp)
+ redis.call('HEXPIRE', historyKey, ttl, 'FIELDS', 1, previousKey)
+ redis.call('HDEL', historyKey, '${currentField}')
+ if redis.call('TTL', historyKey) < ttl then
+   redis.call('EXPIRE', historyKey, ttl)
+ end
+
+ return redis.call('DEL', currentKey)
+  `;
+
  del(...ids: string[]) {
   if (ids.some((i) => i.length === 0)) return Promise.resolve(null);
-  return this.redis.del(this.key(...ids, currentField));
+
+  return this.redis
+   .eval(
+    this.archiveScript,
+    2,
+    this.key(...ids, currentField),
+    this.history(...ids),
+    this.key(...ids),
+    Date.now(),
+   )
+   .then((deleted) => Number(deleted) || 0);
  }
 
  abstract apiToR(data: T, ...additionalArgs: string[]): DeriveRFromAPI<T, K> | false;

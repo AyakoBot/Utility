@@ -25,6 +25,13 @@ export const RStickerKeys = [
  'url',
 ] as const;
 
+const stickerExtensions: Record<StickerFormatType, string> = {
+ [StickerFormatType.PNG]: 'png',
+ [StickerFormatType.APNG]: 'png',
+ [StickerFormatType.Lottie]: 'json',
+ [StickerFormatType.GIF]: 'gif',
+};
+
 export default class StickerCache extends Cache<APISticker> {
  public keys = RStickerKeys;
 
@@ -33,7 +40,7 @@ export default class StickerCache extends Cache<APISticker> {
  }
 
  public static getUrl(stickerId: string, format: StickerFormatType = StickerFormatType.PNG) {
-  return `https://media.discordapp.net/stickers/${stickerId}.${String(StickerFormatType[format]).toLowerCase()}`;
+  return `https://media.discordapp.net/stickers/${stickerId}.${stickerExtensions[format]}`;
  }
 
  async set(data: APISticker) {

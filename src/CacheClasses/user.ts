@@ -25,6 +25,7 @@ const RUserKeys = [
  'flags',
  'public_flags',
  'avatar_decoration_data',
+ 'primary_guild',
 ] as const;
 
 export default class UserCache extends Cache<APIUser> {

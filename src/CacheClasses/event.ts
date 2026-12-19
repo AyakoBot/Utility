@@ -33,8 +33,8 @@ export const REventKeys = [
 export default class EventCache extends Cache<APIGuildScheduledEvent> {
  public keys = REventKeys;
 
- public static getImageUrl(hash: string, guildId: string) {
-  return `https://cdn.discordapp.com/guild-events/${guildId}/${hash}.${hash.startsWith('a_') ? 'gif' : 'webp'}`;
+ public static getImageUrl(hash: string, eventId: string) {
+  return `https://cdn.discordapp.com/guild-events/${eventId}/${hash}.${hash.startsWith('a_') ? 'gif' : 'webp'}`;
  }
 
  constructor(redis: RedisWrapperInterface, queueFn?: QueueFn) {
@@ -60,8 +60,8 @@ export default class EventCache extends Cache<APIGuildScheduledEvent> {
   );
 
   const rData = structuredClone(data) as unknown as REvent;
-  rData.image_url = data.image ? EventCache.getImageUrl(data.image, data.guild_id) : null;
-  rData.creator_id = data.creator?.id || null;
+  rData.image_url = data.image ? EventCache.getImageUrl(data.image, data.id) : null;
+  rData.creator_id = data.creator?.id ?? data.creator_id ?? null;
 
   keysNotToCache.forEach((k) => delete (rData as Record<string, unknown>)[k as string]);
 

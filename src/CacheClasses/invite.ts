@@ -15,6 +15,7 @@ export type RInvite = Omit<
  target_user_id: string | null;
  guild_scheduled_event_id: string | null;
  application_id: string | null;
+ role_ids?: string[];
 };
 
 export const RInviteKeys = [
@@ -35,6 +36,7 @@ export const RInviteKeys = [
  'max_age',
  'temporary',
  'created_at',
+ 'role_ids',
 ] as const;
 
 export default class InviteCache extends Cache<APIInvite | APIExtendedInvite> {
@@ -99,9 +101,9 @@ export default class InviteCache extends Cache<APIInvite | APIExtendedInvite> {
    if (location) [guildId] = location.split(':');
   }
 
-  const pipeline = this.redis.pipeline();
+  await super.del(channelId, code);
 
-  pipeline.del(this.key(channelId, code, 'current'));
+  const pipeline = this.redis.pipeline();
 
   if (guildId) {
    const guildCodestoreKey = this.codestore(guildId);
@@ -128,6 +130,7 @@ export default class InviteCache extends Cache<APIInvite | APIExtendedInvite> {
   rData.guild_scheduled_event_id = data.guild_scheduled_event?.id || null;
   rData.application_id = data.target_application?.id || null;
   rData.target_user_id = data.target_user?.id || null;
+  if (!rData.role_ids && data.roles) rData.role_ids = data.roles.map((role) => role.id);
 
   keysNotToCache.forEach((k) => delete (rData as Record<string, unknown>)[k as string]);
 

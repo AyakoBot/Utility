@@ -22,6 +22,7 @@ export const REmojiKeys = [
  'managed',
  'guild_id',
  'url',
+ 'available',
 ] as const;
 
 export default class EmojiCache extends Cache<APIEmoji> {

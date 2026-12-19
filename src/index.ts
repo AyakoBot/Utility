@@ -1,6 +1,9 @@
 //#region Classes
 export * from './Cache.js';
 export { default as GuildCache } from './CacheClasses/guild.js';
+export { default as StickerCache } from './CacheClasses/sticker.js';
+export { default as UserCache } from './CacheClasses/user.js';
+export { default as EventCache } from './CacheClasses/event.js';
 export { default as logger } from './Logger.js';
 export {
  RedisWrapper,
@@ -32,14 +35,21 @@ export { default as sleep } from './Functions/sleep.js';
 export { default as txtFileWriter } from './Functions/txtFileWriter.js';
 export { SatelliteChannel } from './satellites.js';
 export {
+ DashboardActionName,
+ DashboardViewName,
+ RoleExclusion,
  settingsBridgeChannel,
  settingsBridgeReplyChannel,
+ ViewKind,
+ viewKinds,
  type BridgeBindingGroup,
+ type BridgeBot,
  type BridgeCheck,
  type BridgeDesign,
  type BridgeDesignJson,
  type BridgeDesignUse,
  type BridgeField,
+ type BridgeFieldRef,
  type BridgeGroup,
  type BridgePlaceholderGroup,
  type BridgePluginSummary,
@@ -47,6 +57,13 @@ export {
  type BridgeSchema,
  type BridgeSendTarget,
  type BridgeSent,
+ type DashboardActionMarker,
+ type DashboardViewMarker,
+ type LeaderboardView,
+ type LinkView,
+ type OrderedListRow,
+ type OrderedListView,
+ type SeriesView,
  type SettingsBridgeReply,
  type SettingsBridgeRequest,
 } from './settingsBridge.js';

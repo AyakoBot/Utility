@@ -49,8 +49,9 @@ export default class VoiceCache extends Cache<APIVoiceState> {
    (key): key is keyof typeof data => !this.keys.includes(key as (typeof this.keys)[number]),
   );
 
-  keysNotToCache.forEach((k) => delete data[k]);
+  const rData = structuredClone(data);
+  keysNotToCache.forEach((k) => delete rData[k]);
 
-  return structuredClone(data) as RVoiceState;
+  return rData as RVoiceState;
  }
 }
