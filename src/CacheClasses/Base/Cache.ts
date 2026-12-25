@@ -28,6 +28,7 @@ import type {
  APIWebhook,
 } from 'discord-api-types/v10';
 
+import inPages from '../../Functions/inPages.js';
 import type { ChainableCommanderInterface, RedisWrapperInterface } from '../../RedisWrapper.js';
 import { deserialize, serialize } from '../../Serialization.js';
 import type { RAuditLog } from '../auditlog.js';
@@ -277,17 +278,17 @@ export default abstract class Cache<
  getAll(...keystoreIds: string[]): Promise<Array<DeriveRFromAPI<T, K>>> {
   if (keystoreIds.some((i) => i.length === 0)) return Promise.resolve([]);
 
-  return this.keystoreEntries(...keystoreIds).then((ids) =>
-   Promise.all(ids.map((id) => this.get(...id))).then((d) => d.filter((v) => !!v)),
-  );
+  return this.keystoreEntries(...keystoreIds)
+   .then((ids) => inPages(ids, (id) => this.get(...id)))
+   .then((d) => d.filter((v) => !!v));
  }
 
  getAllLatest(...keystoreIds: string[]): Promise<Array<DeriveRFromAPI<T, K>>> {
   if (keystoreIds.some((i) => i.length === 0)) return Promise.resolve([]);
 
-  return this.keystoreEntries(...keystoreIds).then((ids) =>
-   Promise.all(ids.map((id) => this.getLatest(...id))).then((d) => d.filter((v) => !!v)),
-  );
+  return this.keystoreEntries(...keystoreIds)
+   .then((ids) => inPages(ids, (id) => this.getLatest(...id)))
+   .then((d) => d.filter((v) => !!v));
  }
 
  getTimes(...ids: string[]): Promise<number[]> {

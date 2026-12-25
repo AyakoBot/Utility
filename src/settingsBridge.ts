@@ -7,7 +7,14 @@ export const settingsBridgeReplyChannel = (dev: boolean) =>
 
 export type SettingsBridgeRequest =
  | { id: string; op: 'list'; guildId: string; userId: string }
- | { id: string; op: 'describe'; guildId: string; userId: string; setting: string }
+ | {
+    id: string;
+    op: 'describe';
+    guildId: string;
+    userId: string;
+    setting: string;
+    parentId?: string;
+   }
  | {
     id: string;
     op: 'set';
@@ -17,6 +24,7 @@ export type SettingsBridgeRequest =
     rowId: string;
     column: string;
     value: unknown;
+    parentId?: string;
    }
  | {
     id: string;
@@ -26,6 +34,7 @@ export type SettingsBridgeRequest =
     setting: string;
     rowId: string | null;
     changes: { column: string; value: unknown }[];
+    parentId?: string;
    }
  | {
     id: string;
@@ -35,9 +44,25 @@ export type SettingsBridgeRequest =
     setting: string;
     rowId: string;
     changes: { column: string; value: unknown }[];
+    parentId?: string;
    }
- | { id: string; op: 'create'; guildId: string; userId: string; setting: string }
- | { id: string; op: 'delete'; guildId: string; userId: string; setting: string; rowId: string }
+ | {
+    id: string;
+    op: 'create';
+    guildId: string;
+    userId: string;
+    setting: string;
+    parentId?: string;
+   }
+ | {
+    id: string;
+    op: 'delete';
+    guildId: string;
+    userId: string;
+    setting: string;
+    rowId: string;
+    parentId?: string;
+   }
  | { id: string; op: 'design.get'; guildId: string; userId: string; setting: string; rowId: string }
  | {
     id: string;
@@ -158,6 +183,7 @@ export interface BridgePluginSummary {
   description?: string;
   enabled: boolean;
   rows: number;
+  parent?: { setting: string; column: string };
  }[];
 }
 

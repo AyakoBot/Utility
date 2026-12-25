@@ -109,17 +109,18 @@ export class BunRedisWrapper {
   this.processing = true;
 
   while (this.requestQueue.length > 0) {
-   await this.ensureInit();
-
    const batch = this.requestQueue.splice(0, BunRedisWrapper.maxConcurrentSends);
    const batchStart = Date.now();
+   const ready = this.ensureInit();
 
    const settled = await Promise.all(
     batch.map((request) =>
-     this.sendWithTimeout(request.method, request.args).then(
-      (result) => ({ request, result, err: null as Error | null }),
-      (err: Error) => ({ request, result: undefined as unknown, err }),
-     ),
+     ready
+      .then(() => this.sendWithTimeout(request.method, request.args))
+      .then(
+       (result) => ({ request, result, err: null as Error | null }),
+       (err: Error) => ({ request, result: undefined as unknown, err }),
+      ),
     ),
    );
 
@@ -137,13 +138,13 @@ export class BunRedisWrapper {
      continue;
     }
 
-    const isTimeout = err.message.includes('timed out');
+    const isLost = err.message.includes('timed out') || err.message.startsWith('Connection ');
     // eslint-disable-next-line no-console
     console.log(
-     `[Redis#${this.instanceId}] ERROR ${request.method}: ${err.message}, isTimeout: ${isTimeout}`,
+     `[Redis#${this.instanceId}] ERROR ${request.method}: ${err.message}, isLost: ${isLost}`,
     );
 
-    if (isTimeout && request.retries < this.maxRetries) {
+    if (isLost && request.retries < this.maxRetries) {
      request.retries++;
      retries.push(request);
      continue;
@@ -155,10 +156,9 @@ export class BunRedisWrapper {
    if (retries.length) {
     // eslint-disable-next-line no-console
     console.log(
-     `[Redis#${this.instanceId}] Retrying ${retries.length} timed-out request(s)`,
+     `[Redis#${this.instanceId}] Retrying ${retries.length} request(s) on a new connection`,
     );
     this.reconnect();
-    await this.ensureInit();
     this.requestQueue.unshift(...retries);
    }
   }

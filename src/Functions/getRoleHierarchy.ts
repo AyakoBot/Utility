@@ -1,5 +1,7 @@
 import type { Cache } from '../Cache.js';
 
+import compareRoles from './compareRoles.js';
+
 export default async function (
  this: typeof Cache.prototype,
  guildId: string,
@@ -24,13 +26,10 @@ export default async function (
  const targetRoles = roles.filter((r) => target.roles.includes(r.id));
  const executorRoles = roles.filter((r) => executor.roles.includes(r.id));
 
- const targetHighest = targetRoles.reduce(
-  (highest, role) => (role.position > highest.position ? role : highest),
-  { position: -1 } as { position: number },
- );
-
  return {
-  response: executorRoles.some((role) => role.position > targetHighest.position),
+  response: executorRoles.some((role) =>
+   targetRoles.every((other) => compareRoles(role, other) > 0),
+  ),
   debug: 0,
  };
 }

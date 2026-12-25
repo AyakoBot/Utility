@@ -24,12 +24,14 @@ export * from './Types/Redis.js';
 
 //#region Functions
 export { decrypt, encrypt, isEncrypted } from './crypto.js';
+export { default as compareRoles, type RolePosition } from './Functions/compareRoles.js';
 export { default as getBotIdFromToken } from './Functions/getBotIdFromToken.js';
 export { default as getChannelPerms } from './Functions/getChannelPerms.js';
 export { default as getGuildPerms } from './Functions/getGuildPerms.js';
 export { default as getPathFromError } from './Functions/getPathFromError.js';
 export { default as getRandom } from './Functions/getRandom.js';
 export { default as getRoleHierarchy } from './Functions/getRoleHierarchy.js';
+export { default as inPages } from './Functions/inPages.js';
 export { default as logLocation } from './Functions/logLocation.js';
 export { default as sleep } from './Functions/sleep.js';
 export { default as txtFileWriter } from './Functions/txtFileWriter.js';

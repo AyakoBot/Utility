@@ -6,6 +6,7 @@ import { StickerFormatType } from 'discord-api-types/v10';
 import type { RedisWrapperInterface } from '../../RedisWrapper.js';
 import EventCache from '../event.js';
 import InviteCache from '../invite.js';
+import MemberCache from '../member.js';
 import RoleCache from '../role.js';
 import StickerCache from '../sticker.js';
 
@@ -57,6 +58,32 @@ test('Cache.del archives the live snapshot through one script instead of a bare 
   'cache:roles:1',
  ]);
  assert.equal(typeof evals[0]?.[4], 'number');
+});
+
+test('Cache.getAll reads a long list in pages and keeps its order', async () => {
+ const ids = Array.from({ length: 2500 }, (_, i) => String(i));
+ let open = 0;
+ let most = 0;
+ const { redis } = stubRedis();
+ Object.assign(redis, {
+  hkeys: async () => ids.map((id) => `cache:members:g:${id}`),
+  get: async (key: string) => {
+   open += 1;
+   most = Math.max(most, open);
+   await Promise.resolve();
+   open -= 1;
+   const id = key.split(':')[3];
+   return id === '7' ? null : JSON.stringify({ user_id: id });
+  },
+ });
+
+ const found = await new MemberCache(redis).getAll('g');
+
+ assert.deepEqual(
+  found.map((member) => member.user_id),
+  ids.filter((id) => id !== '7'),
+ );
+ assert.ok(most <= 1000, `${most} reads at once`);
 });
 
 test('Cache.del ignores an empty id without touching Redis', async () => {
