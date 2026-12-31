@@ -35,6 +35,7 @@ export { default as inPages } from './Functions/inPages.js';
 export { default as logLocation } from './Functions/logLocation.js';
 export { default as sleep } from './Functions/sleep.js';
 export { default as txtFileWriter } from './Functions/txtFileWriter.js';
+export { default as userLink } from './Functions/userLink.js';
 export { SatelliteChannel } from './satellites.js';
 export {
  DashboardActionName,
@@ -75,6 +76,7 @@ export * from './reminders/reminders.js';
 export * from './auth/apiKeys.js';
 export * from './auth/oauth.js';
 export * from './dashboard/readers.js';
+export * from './metrics.js';
 export * from './schedule.js';
 export * from './shortUrls/shortUrls.js';
 export { default as ScopedLogger } from './ScopedLogger.js';
